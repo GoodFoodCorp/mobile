@@ -1,6 +1,6 @@
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { COLORS, SPACING } from "../constants/theme";
+import { SPACING } from "../constants/theme";
 import { commonStyles } from "../styles/common.styles";
 import { useTheme } from "../context/ThemeContext";
 

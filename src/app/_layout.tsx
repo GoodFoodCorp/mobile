@@ -1,9 +1,8 @@
-import { Stack } from "expo-router";
+import { Stack, useRouter } from "expo-router";
 import { AuthProvider } from "../context/AuthContext";
 import { ThemeProvider } from "../context/ThemeContext";
 import { useEffect } from "react";
 import * as Notifications from "expo-notifications";
-import { useRouter } from "expo-router";
 
 export function NotificationListener() {
   const router = useRouter();

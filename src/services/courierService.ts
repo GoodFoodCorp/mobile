@@ -15,6 +15,13 @@ export const courierService = {
       requiresAuth: true,
     });
   },
+  setLocation(lat: number, lng: number) {
+    return apiClient<unknown>("/api/courier-profile/location", {
+      method: "PUT",
+      body: JSON.stringify({ lat, lng }),
+      requiresAuth: true,
+    });
+  },
   setAvailability(isAvailable: boolean) {
     return apiClient<CourierProfile>("/api/courier-profile/availability", {
       method: "PATCH",

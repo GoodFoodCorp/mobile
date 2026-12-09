@@ -174,7 +174,7 @@ export default function DeliveryListView() {
                 marginTop: 6,
               }}
             >
-              Consultez les commandes disponibles sur l'onglet Accueil pour en
+              Consultez les commandes disponibles sur l&apos;onglet Accueil pour en
               accepter une.
             </Text>
             <TouchableOpacity

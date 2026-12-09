@@ -112,12 +112,12 @@ export default function NotificationsScreen() {
           <View style={styles.rowBetween}>
             <View style={{ flex: 1, paddingRight: 10 }}>
               <Text style={[styles.itemTitle, { color: colors.textDark }]}>
-                Suivi des commandes
+                Courses et suivi
               </Text>
               <Text
                 style={[styles.itemSubtitle, { color: colors.textSecondary }]}
               >
-                Statut en temps réel (préparation, en livraison, livrée)
+                Alertes pour les nouvelles courses proches et les changements de statut (annulation…)
               </Text>
             </View>
             <Switch
@@ -129,57 +129,6 @@ export default function NotificationsScreen() {
           </View>
         </View>
 
-        <View
-          style={[
-            styles.card,
-            { backgroundColor: colors.surface, borderColor: colors.border },
-          ]}
-        >
-          <View style={styles.rowBetween}>
-            <View style={{ flex: 1, paddingRight: 10 }}>
-              <Text style={[styles.itemTitle, { color: colors.textDark }]}>
-                Offres et promotions
-              </Text>
-              <Text
-                style={[styles.itemSubtitle, { color: colors.textSecondary }]}
-              >
-                Bons de réduction et promotions du jour
-              </Text>
-            </View>
-            <Switch
-              value={prefs.promos}
-              onValueChange={() => togglePreference("promos")}
-              trackColor={{ false: "#bdc3c7", true: colors.primary }}
-              thumbColor={colors.white}
-            />
-          </View>
-        </View>
-
-        <View
-          style={[
-            styles.card,
-            { backgroundColor: colors.surface, borderColor: colors.border },
-          ]}
-        >
-          <View style={styles.rowBetween}>
-            <View style={{ flex: 1, paddingRight: 10 }}>
-              <Text style={[styles.itemTitle, { color: colors.textDark }]}>
-                Nouveautés menu
-              </Text>
-              <Text
-                style={[styles.itemSubtitle, { color: colors.textSecondary }]}
-              >
-                Nouveaux plats saisonniers et restaurants partenaires
-              </Text>
-            </View>
-            <Switch
-              value={prefs.newsletter}
-              onValueChange={() => togglePreference("newsletter")}
-              trackColor={{ false: "#bdc3c7", true: colors.primary }}
-              thumbColor={colors.white}
-            />
-          </View>
-        </View>
       </ScrollView>
     </SafeAreaView>
   );

@@ -62,6 +62,10 @@ export default function DeliveryHomeView({ user }: DeliveryHomeViewProps) {
           lat: position.coords.latitude,
           lng: position.coords.longitude,
         };
+        // Le serveur garde la dernière position (courses proches, notifications).
+        courierService
+          .setLocation(near.lat, near.lng)
+          .catch(() => undefined);
       } catch {
         near = undefined;
       }

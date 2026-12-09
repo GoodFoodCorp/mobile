@@ -2,8 +2,15 @@ import * as TaskManager from "expo-task-manager";
 import * as Location from "expo-location";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
+import { courierService } from "./courierService";
+
 export const LOCATION_BACKGROUND_TASK = "GOODFOOD_DELIVERY_BACKGROUND_TRACKING";
 export const DRIVER_LAST_LOCATION_KEY = "@goodfood_driver_last_coords";
+
+// Le serveur s'en sert pour proposer les courses proches et cibler les
+// notifications : inutile de l'appeler à chaque mise à jour GPS (10 s).
+const SERVER_SYNC_INTERVAL_MS = 30_000;
+let lastServerSync = 0;
 
 // 1. Définition de la tâche exécutée même app fermée/en tâche de fond
 TaskManager.defineTask(LOCATION_BACKGROUND_TASK, async ({ data, error }) => {
@@ -37,8 +44,14 @@ TaskManager.defineTask(LOCATION_BACKGROUND_TASK, async ({ data, error }) => {
         JSON.stringify(coords),
       );
 
-      // [Optionnel futur] Envoi websocket ou API pour diffuser la position en direct :
-      // await apiClient('/api/delivery/position', { method: 'POST', body: JSON.stringify(coords), requiresAuth: true });
+      // Position transmise au serveur (échec réseau ignoré : prochain essai
+      // à la mise à jour suivante).
+      if (coords.timestamp - lastServerSync >= SERVER_SYNC_INTERVAL_MS) {
+        lastServerSync = coords.timestamp;
+        courierService
+          .setLocation(coords.latitude, coords.longitude)
+          .catch(() => undefined);
+      }
     }
   }
 });

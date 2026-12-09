@@ -19,7 +19,9 @@ export function useAvailableDeliveriesSocket(
   onChange: () => void,
 ) {
   const onChangeRef = useRef(onChange);
-  onChangeRef.current = onChange;
+  useEffect(() => {
+    onChangeRef.current = onChange;
+  });
 
   useEffect(() => {
     if (!enabled) return;
