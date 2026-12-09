@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import {
   View,
   Text,
@@ -10,6 +10,7 @@ import {
   RefreshControl,
 } from "react-native";
 import { useRouter } from "expo-router";
+import * as Location from "expo-location";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -20,7 +21,7 @@ import { registerCourierPushToken } from "../services/pushRegistration";
 import { useAvailableDeliveriesSocket } from "../hooks/useAvailableDeliveriesSocket";
 import { useTheme } from "../context/ThemeContext";
 import { User } from "../types/auth";
-import { DeliveryDetail } from "../types/delivery";
+import { AvailableDelivery } from "../types/delivery";
 import SectionHeader from "./SectionHeader";
 import { deliveryHomeStyles as styles } from "../styles/deliveryHome.styles";
 
@@ -30,7 +31,7 @@ interface DeliveryHomeViewProps {
 
 export default function DeliveryHomeView({ user }: DeliveryHomeViewProps) {
   const [isOnline, setIsOnline] = useState(false);
-  const [deliveries, setDeliveries] = useState<DeliveryDetail[]>([]);
+  const [deliveries, setDeliveries] = useState<AvailableDelivery[]>([]);
   const [loading, setLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const router = useRouter();
@@ -39,7 +40,32 @@ export default function DeliveryHomeView({ user }: DeliveryHomeViewProps) {
   // Récupération des commandes réelles depuis l'API
   const fetchOrders = useCallback(async () => {
     try {
-      const data = await deliveryService.getAvailableDeliveries();
+      // Position du livreur pour trier par proximité ; sans elle, liste simple.
+      let near: { lat: number; lng: number } | undefined;
+      try {
+        // Jamais d'attente infinie : sans position sous 3 s, liste simple.
+        const timeout = new Promise<null>((resolve) =>
+          setTimeout(() => resolve(null), 3000),
+        );
+        const position = await Promise.race([
+          Location.getLastKnownPositionAsync().then(
+            (last) =>
+              last ??
+              Location.getCurrentPositionAsync({
+                accuracy: Location.Accuracy.Balanced,
+              }),
+          ),
+          timeout,
+        ]);
+        if (!position) throw new Error("position indisponible");
+        near = {
+          lat: position.coords.latitude,
+          lng: position.coords.longitude,
+        };
+      } catch {
+        near = undefined;
+      }
+      const data = await deliveryService.getAvailableDeliveries(near);
       setDeliveries(Array.isArray(data) ? data : []);
     } catch (error: any) {
       console.error("Erreur récupération commandes prêtes :", error);
@@ -103,18 +129,12 @@ export default function DeliveryHomeView({ user }: DeliveryHomeViewProps) {
     }
   };
 
-  // Tri par date de commande (les plus anciennes à livrer en priorité)
-  const sortedDeliveries = useMemo(() => {
-    return [...deliveries].sort(
-      (a, b) =>
-        new Date(a.estimatedDeliveryTime).getTime() -
-        new Date(b.estimatedDeliveryTime).getTime(),
-    );
-  }, [deliveries]);
+  // L'ordre vient du serveur : les courses les plus proches du livreur d'abord.
+  const sortedDeliveries = deliveries;
 
-  const handleAcceptDelivery = async (delivery: DeliveryDetail) => {
+  const handleAcceptDelivery = async (delivery: AvailableDelivery) => {
     try {
-      await deliveryService.acceptDelivery(delivery._id);
+      await deliveryService.acceptDelivery(delivery.id);
       Alert.alert(
         "Course acceptée !",
         "Rendez-vous au restaurant pour récupérer la commande.",
@@ -124,7 +144,7 @@ export default function DeliveryHomeView({ user }: DeliveryHomeViewProps) {
             onPress: () =>
               router.push({
                 pathname: "/delivery",
-                params: { deliveryId: delivery._id },
+                params: { deliveryId: delivery.id },
               }),
           },
         ],
@@ -232,11 +252,15 @@ export default function DeliveryHomeView({ user }: DeliveryHomeViewProps) {
               </View>
             ) : (
               sortedDeliveries.map((delivery) => {
-                const courierFee = (4.5).toFixed(2); // Rémunération estimée
+                // Rémunération calculée par le serveur, pourboire inclus
+                const courierFee = (
+                  (delivery.courierFeeCents + delivery.tipCents) /
+                  100
+                ).toFixed(2);
 
                 return (
                   <View
-                    key={delivery._id}
+                    key={delivery.id}
                     style={[
                       styles.orderCard,
                       {
@@ -268,7 +292,7 @@ export default function DeliveryHomeView({ user }: DeliveryHomeViewProps) {
                             { color: colors.textDark, fontWeight: "600" },
                           ]}
                         >
-                          Adresse de livraison
+                          Retrait au restaurant
                         </Text>
                         <Text
                           style={[
@@ -276,28 +300,38 @@ export default function DeliveryHomeView({ user }: DeliveryHomeViewProps) {
                             { color: colors.textSecondary },
                           ]}
                         >
-                          {delivery.dropoff.address}
+                          {delivery.pickup.address}
+                        </Text>
+                        <Text
+                          style={[
+                            styles.routeStepSub,
+                            { color: colors.textSecondary, fontSize: 11 },
+                          ]}
+                        >
+                          Adresse du client visible après acceptation
                         </Text>
                       </View>
                     </View>
 
                     {/* Pied de carte */}
                     <View style={styles.orderFooter}>
-                      <View>
+                      <View style={styles.orderFooterInfo}>
                         <Text style={styles.orderDistanceMeta}>
-                          Départ : {delivery.pickup.address}
+                          Trajet : {delivery.distanceKm.toFixed(1)} km
                         </Text>
-                        <Text
-                          style={[styles.orderDistanceMeta, { fontSize: 11 }]}
-                        >
-                          Livraison estimée à{" "}
-                          {new Date(
-                            delivery.estimatedDeliveryTime,
-                          ).toLocaleTimeString([], {
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          })}
-                        </Text>
+                        {delivery.estimatedDeliveryTime ? (
+                          <Text
+                            style={[styles.orderDistanceMeta, { fontSize: 11 }]}
+                          >
+                            Livraison estimée à{" "}
+                            {new Date(
+                              delivery.estimatedDeliveryTime,
+                            ).toLocaleTimeString([], {
+                              hour: "2-digit",
+                              minute: "2-digit",
+                            })}
+                          </Text>
+                        ) : null}
                       </View>
 
                       <TouchableOpacity

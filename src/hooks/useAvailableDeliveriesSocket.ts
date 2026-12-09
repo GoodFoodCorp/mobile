@@ -9,7 +9,7 @@ const TOKEN_STORAGE_KEY = "@goodfood_auth_token";
 const MAX_AUTH_RETRIES = 3;
 
 /**
- * Écoute `delivery:available` tant que le livreur est en ligne et appelle
+ * Écoute `delivery:available`, `delivery:withdrawn` et `delivery:cancelled` tant que le livreur est en ligne et appelle
  * `onChange` pour recharger la liste (nouvelle commande, ou reconnexion après
  * une coupure). Le token est relu à chaque (re)connexion ; si le serveur le
  * rejette (expiré), un appel authentifié le renouvelle avant de reconnecter.
@@ -42,7 +42,15 @@ export function useAvailableDeliveriesSocket(
       hasConnectedOnce = true;
     });
 
-    socket.on("delivery:available", () => onChangeRef.current());
+    // Nouvelle course, course prise par un autre livreur ou annulée :
+    // dans les trois cas la liste affichée n'est plus à jour.
+    for (const event of [
+      "delivery:available",
+      "delivery:withdrawn",
+      "delivery:cancelled",
+    ]) {
+      socket.on(event, () => onChangeRef.current());
+    }
 
     socket.on("disconnect", (reason) => {
       if (

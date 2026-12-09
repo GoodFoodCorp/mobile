@@ -8,6 +8,9 @@ import {
   ActivityIndicator,
   Modal,
   RefreshControl,
+  TextInput,
+  KeyboardAvoidingView,
+  Platform,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -47,6 +50,24 @@ const PICKUP_RADIUS_METERS = 100;
 const DEFAULT_COURIER_FEE_EUR = 4.5;
 const ROUTE_COLOR = "#1677ff";
 const ROUTE_OUTLINE_COLOR = "#ffffff";
+const HANDOVER_CODE_LENGTH = 4;
+
+/** Traduit les erreurs du Delivery-service sur le code de remise. */
+function translateHandoverError(message?: string): string {
+  if (!message) return "Impossible de valider la livraison.";
+  const wrongCode = message.match(/wrong handover code \((\d+) attempt/);
+  if (wrongCode) {
+    const left = Number(wrongCode[1]);
+    if (left === 0) {
+      return "Code incorrect. La course est maintenant bloquée : contactez le support.";
+    }
+    return `Code incorrect. ${left} essai${left > 1 ? "s" : ""} restant${left > 1 ? "s" : ""}.`;
+  }
+  if (message.startsWith("too many wrong codes")) {
+    return "Trop de codes erronés : la course est bloquée. Contactez le support.";
+  }
+  return message;
+}
 
 function getDistanceInMeters(from: Coordinate, to: Coordinate) {
   const earthRadius = 6371000;
@@ -143,6 +164,9 @@ function DeliveryDetailView({ deliveryId }: { deliveryId: string }) {
   const [nextStep, setNextStep] = useState<RouteStep | null>(null);
   const [nextStepDistance, setNextStepDistance] = useState<number | null>(null);
   const [isMapExpanded, setIsMapExpanded] = useState(false);
+  const [isCodeModalVisible, setIsCodeModalVisible] = useState(false);
+  const [handoverCode, setHandoverCode] = useState("");
+  const [handoverError, setHandoverError] = useState<string | null>(null);
   const [isNorthUp, setIsNorthUp] = useState(false);
   const [mapType, setMapType] = useState<"standard" | "satellite">("standard");
   const mapRef = useRef<MapView>(null);
@@ -278,12 +302,20 @@ function DeliveryDetailView({ deliveryId }: { deliveryId: string }) {
     }
   };
 
-  // Étape 2 : Dépôt chez le client
+  // Étape 2 : Dépôt chez le client, validé par son code de remise
+  const openDropoffModal = () => {
+    setHandoverCode("");
+    setHandoverError(null);
+    setIsCodeModalVisible(true);
+  };
+
   const handleDropoff = async () => {
-    if (!delivery) return;
+    if (!delivery || handoverCode.length !== HANDOVER_CODE_LENGTH) return;
     setActionLoading(true);
+    setHandoverError(null);
     try {
-      await deliveryService.dropoffDelivery(delivery._id);
+      await deliveryService.dropoffDelivery(delivery._id, handoverCode);
+      setIsCodeModalVisible(false);
       Alert.alert("Course terminée ! 🎉", "La livraison a bien été validée.", [
         {
           text: "Retour à l’accueil",
@@ -295,10 +327,9 @@ function DeliveryDetailView({ deliveryId }: { deliveryId: string }) {
         },
       ]);
     } catch (error: any) {
-      Alert.alert(
-        "Erreur",
-        error.message || "Impossible de valider la livraison.",
-      );
+      // La modale reste ouverte : le livreur peut corriger le code.
+      setHandoverCode("");
+      setHandoverError(translateHandoverError(error.message));
     } finally {
       setActionLoading(false);
     }
@@ -344,15 +375,26 @@ function DeliveryDetailView({ deliveryId }: { deliveryId: string }) {
   // Google Maps (Android) utilise `zoom`, Apple Maps (iOS) utilise `altitude`.
   const userZoomRef = useRef<{ zoom?: number; altitude?: number }>({});
 
+  // La carte plein écran peut être démontée pendant qu'un appel natif est en
+  // cours (fermeture du guidage) : le module rejette alors la promesse
+  // (« Invalid view returned from registry »). On l'ignore au lieu de planter.
+  const readCamera = useCallback(async () => {
+    try {
+      return (await mapRef.current?.getCamera()) ?? null;
+    } catch {
+      return null;
+    }
+  }, []);
+
   const rememberCameraZoom = useCallback(async () => {
-    const camera = await mapRef.current?.getCamera();
+    const camera = await readCamera();
     if (!camera) return;
     if (typeof camera.zoom === "number") {
       userZoomRef.current = { zoom: camera.zoom };
     } else if (typeof camera.altitude === "number") {
       userZoomRef.current = { altitude: camera.altitude };
     }
-  }, []);
+  }, [readCamera]);
 
   const recenterMap = useCallback(() => {
     const center = currentLocation ?? destinationCoordinate;
@@ -373,7 +415,7 @@ function DeliveryDetailView({ deliveryId }: { deliveryId: string }) {
 
   // direction > 0 : zoom avant, < 0 : zoom arrière
   const changeZoom = useCallback(async (direction: 1 | -1) => {
-    const camera = await mapRef.current?.getCamera();
+    const camera = await readCamera();
     if (!camera) return;
     if (typeof camera.zoom === "number") {
       const zoom = Math.min(20, Math.max(3, camera.zoom + direction));
@@ -387,7 +429,7 @@ function DeliveryDetailView({ deliveryId }: { deliveryId: string }) {
       userZoomRef.current = { altitude };
       mapRef.current?.animateCamera({ altitude }, { duration: 250 });
     }
-  }, []);
+  }, [readCamera]);
 
   useEffect(() => {
     if (!isMapExpanded || !currentLocation) return;
@@ -949,20 +991,106 @@ function DeliveryDetailView({ deliveryId }: { deliveryId: string }) {
         ) : (
           <TouchableOpacity
             style={[styles.actionBtn, { backgroundColor: "#27ae60" }]}
-            onPress={handleDropoff}
+            onPress={openDropoffModal}
             disabled={actionLoading}
             activeOpacity={0.8}
           >
-            {actionLoading ? (
-              <ActivityIndicator color={colors.white} />
-            ) : (
-              <Text style={styles.actionBtnText}>
-                Confirmer la livraison au client
-              </Text>
-            )}
+            <Text style={styles.actionBtnText}>
+              Confirmer la livraison au client
+            </Text>
           </TouchableOpacity>
         )}
       </ScrollView>
+
+      <Modal
+        visible={isCodeModalVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => !actionLoading && setIsCodeModalVisible(false)}
+      >
+        <KeyboardAvoidingView
+          behavior={Platform.OS === "ios" ? "padding" : undefined}
+          style={styles.codeModalBackdrop}
+        >
+          <View
+            style={[styles.codeModalCard, { backgroundColor: colors.surface }]}
+          >
+            <Text style={[styles.codeModalTitle, { color: colors.textDark }]}>
+              Code de remise
+            </Text>
+            <Text
+              style={[
+                styles.codeModalSubtitle,
+                { color: colors.textSecondary },
+              ]}
+            >
+              Demandez au client le code à {HANDOVER_CODE_LENGTH} chiffres
+              affiché dans son application.
+            </Text>
+            <TextInput
+              value={handoverCode}
+              onChangeText={(text) =>
+                setHandoverCode(
+                  text.replace(/\D/g, "").slice(0, HANDOVER_CODE_LENGTH),
+                )
+              }
+              keyboardType="number-pad"
+              maxLength={HANDOVER_CODE_LENGTH}
+              autoFocus
+              editable={!actionLoading}
+              placeholder="••••"
+              placeholderTextColor={colors.textSecondary}
+              accessibilityLabel="Code de remise du client"
+              style={[
+                styles.codeInput,
+                { backgroundColor: colors.inputBg, color: colors.textDark },
+              ]}
+            />
+            {handoverError ? (
+              <Text style={styles.codeError}>{handoverError}</Text>
+            ) : null}
+            <View style={styles.codeModalActions}>
+              <TouchableOpacity
+                style={[
+                  styles.actionBtn,
+                  styles.codeModalButton,
+                  { backgroundColor: colors.border },
+                ]}
+                onPress={() => setIsCodeModalVisible(false)}
+                disabled={actionLoading}
+                activeOpacity={0.8}
+              >
+                <Text style={[styles.actionBtnText, { color: colors.textDark }]}>
+                  Annuler
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[
+                  styles.actionBtn,
+                  styles.codeModalButton,
+                  {
+                    backgroundColor:
+                      handoverCode.length === HANDOVER_CODE_LENGTH
+                        ? "#27ae60"
+                        : colors.border,
+                  },
+                ]}
+                onPress={handleDropoff}
+                disabled={
+                  actionLoading || handoverCode.length !== HANDOVER_CODE_LENGTH
+                }
+                activeOpacity={0.8}
+              >
+                {actionLoading ? (
+                  <ActivityIndicator color={colors.white} />
+                ) : (
+                  <Text style={styles.actionBtnText}>Valider</Text>
+                )}
+              </TouchableOpacity>
+            </View>
+          </View>
+        </KeyboardAvoidingView>
+      </Modal>
 
       <Modal
         visible={isMapExpanded}

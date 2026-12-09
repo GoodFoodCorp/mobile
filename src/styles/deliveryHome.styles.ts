@@ -166,6 +166,11 @@ export const deliveryHomeStyles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: COLORS.border,
   },
+  // Prend la place restante : le bouton garde sa largeur et reste dans la carte
+  orderFooterInfo: {
+    flex: 1,
+    marginRight: SPACING.sm,
+  },
   orderDistanceMeta: {
     fontSize: 12,
     color: COLORS.textMuted,

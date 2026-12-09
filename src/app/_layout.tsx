@@ -44,12 +44,12 @@ export default function RootLayout() {
       <AuthProvider>
         <Stack screenOptions={{ headerShown: false }}>
           <Stack.Screen name="(tabs)" />
-          <Stack.Screen name="vehicle-status" />
-          <Stack.Screen name="earnings" />
-          <Stack.Screen name="personal-info" />
-          <Stack.Screen name="notifications" />
-          <Stack.Screen name="security" />
-          <Stack.Screen name="preferences" />
+          <Stack.Screen name="profile/delivery/vehicleStatus" />
+          <Stack.Screen name="profile/delivery/earnings" />
+          <Stack.Screen name="profile/personalInfo" />
+          <Stack.Screen name="profile/notifications" />
+          <Stack.Screen name="profile/security" />
+          <Stack.Screen name="profile/preferences" />
         </Stack>
       </AuthProvider>
     </ThemeProvider>

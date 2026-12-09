@@ -1,12 +1,24 @@
 import { apiClient } from "./api";
-import { CourierHistory, DeliveryDetail } from "../types/delivery";
+import {
+  AvailableDelivery,
+  CourierHistory,
+  DeliveryDetail,
+} from "../types/delivery";
 
 export const deliveryService = {
   /**
-   * Récupérer la liste des livraisons disponibles
+   * Récupérer la liste des livraisons disponibles. Avec la position du
+   * livreur, le serveur trie les plus proches en premier (rayon maximal,
+   * pour ne cacher aucune course).
    */
-  async getAvailableDeliveries(): Promise<DeliveryDetail[]> {
-    return apiClient<DeliveryDetail[]>(`/api/deliveries/available`, {
+  async getAvailableDeliveries(near?: {
+    lat: number;
+    lng: number;
+  }): Promise<AvailableDelivery[]> {
+    const query = near
+      ? `?lat=${near.lat}&lng=${near.lng}&radiusKm=30`
+      : "";
+    return apiClient<AvailableDelivery[]>(`/api/deliveries/available${query}`, {
       method: "GET",
       requiresAuth: true,
     });
@@ -49,11 +61,13 @@ export const deliveryService = {
   },
 
   /**
-   * Valider la remise au client final
+   * Valider la remise au client final avec le code à 4 chiffres que le client
+   * communique au livreur. Le serveur bloque la course après 5 codes erronés.
    */
-  async dropoffDelivery(id: string): Promise<DeliveryDetail> {
+  async dropoffDelivery(id: string, code: string): Promise<DeliveryDetail> {
     return apiClient<DeliveryDetail>(`/api/deliveries/${id}/dropoff`, {
       method: "POST",
+      body: JSON.stringify({ code }),
       requiresAuth: true,
     });
   },

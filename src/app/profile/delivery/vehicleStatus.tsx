@@ -101,7 +101,7 @@ export default function VehicleStatusScreen() {
             value={isAvailable}
             onValueChange={toggleAvailability}
             trackColor={{ false: colors.inactive, true: colors.primary }}
-            thumbColor={isAvailable ? colors.primary : colors.white}
+            thumbColor={colors.white}
           />
         </View>
 
@@ -162,7 +162,7 @@ export default function VehicleStatusScreen() {
               Zone de livraison
             </Text>
             <Text style={[styles.infoValue, { color: colors.textDark }]}>
-              {profile?.city ?? "Non renseignée"}
+              {profile?.city?.trim() || "Non renseignée"}
             </Text>
           </View>
         </View>

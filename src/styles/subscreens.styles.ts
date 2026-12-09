@@ -80,6 +80,45 @@ export const subscreenStyles = StyleSheet.create({
     fontSize: 15,
     fontWeight: "bold",
   },
+  codeModalBackdrop: {
+    flex: 1,
+    backgroundColor: "rgba(0, 0, 0, 0.5)",
+    justifyContent: "center",
+    padding: SPACING.lg,
+  },
+  codeModalCard: {
+    borderRadius: RADIUS.lg,
+    padding: SPACING.lg,
+  },
+  codeModalTitle: {
+    fontSize: 18,
+    fontWeight: "bold",
+    marginBottom: SPACING.xs,
+  },
+  codeModalSubtitle: {
+    fontSize: 14,
+    marginBottom: SPACING.md,
+  },
+  codeInput: {
+    height: 56,
+    borderRadius: RADIUS.md,
+    fontSize: 28,
+    fontWeight: "bold",
+    letterSpacing: 12,
+    textAlign: "center",
+  },
+  codeError: {
+    color: "#e74c3c",
+    fontSize: 13,
+    marginTop: SPACING.sm,
+  },
+  codeModalActions: {
+    flexDirection: "row",
+    gap: SPACING.sm,
+  },
+  codeModalButton: {
+    flex: 1,
+  },
   sectionTitle: {
     fontSize: 13,
     fontWeight: "700",

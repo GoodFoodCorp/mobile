@@ -56,17 +56,21 @@ export interface WeeklyEarning {
   amount: number;
 }
 
+/**
+ * Ce que le Delivery-service montre d'une course avant acceptation
+ * (GET /api/deliveries/available) : aucune donnée client, seulement une
+ * zone approximative de dépôt. L'adresse exacte arrive une fois acceptée.
+ */
 export interface AvailableDelivery {
   id: string;
-  orderNumber: string;
-  restaurantName: string;
-  restaurantAddress: string;
-  deliveryAddress: string;
-  distanceRestaurantKm: number;
-  deliveryDistanceKm: number;
-  earnings: number;
-  itemsCount: number;
-  pickupTimeLimit: string;
+  orderId: string;
+  pickup: DeliveryLocation;
+  dropoffArea: { lat: number; lng: number };
+  distanceKm: number;
+  courierFeeCents: number;
+  tipCents: number;
+  estimatedDeliveryTime: string | null;
+  createdAt?: string;
 }
 
 export interface CourierHistoryTrip {
