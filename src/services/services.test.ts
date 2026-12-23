@@ -1,10 +1,10 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
 import { authService } from "./authService";
 import { courierService } from "./courierService";
 import { deliveryService } from "./deliveryService";
 
-let fetchMock: ReturnType<typeof vi.spyOn>;
+let fetchMock: MockInstance<typeof fetch>;
 const sent = (i = 0) => {
   const [u, init] = fetchMock.mock.calls[i] as [string, RequestInit];
   return { path: u.replace("https://api.c-mbk.fr", ""), method: init.method, body: init.body ? JSON.parse(String(init.body)) : undefined };
