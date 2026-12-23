@@ -105,7 +105,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     }
 
-    loadStoredSession();
+    void loadStoredSession();
   }, []);
 
   const handleAuthSuccess = async (response: AuthApiResponse) => {

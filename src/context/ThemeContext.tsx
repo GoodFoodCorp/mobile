@@ -32,7 +32,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
         console.error("Erreur lors du chargement du thème :", error);
       }
     }
-    loadTheme();
+    void loadTheme();
   }, []);
 
   const toggleTheme = async () => {

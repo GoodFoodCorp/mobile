@@ -192,7 +192,7 @@ function DeliveryDetailView({ deliveryId }: { deliveryId: string }) {
 
   // Chargement initial (avec spinner)
   useEffect(() => {
-    reloadDelivery(false);
+    void reloadDelivery(false);
   }, [reloadDelivery]);
 
   // Rafraîchissement silencieux quand l'onglet reprend le focus
@@ -203,7 +203,7 @@ function DeliveryDetailView({ deliveryId }: { deliveryId: string }) {
         isFirstFocus.current = false;
         return;
       }
-      reloadDelivery(true);
+      void reloadDelivery(true);
     }, [reloadDelivery]),
   );
 
@@ -485,7 +485,7 @@ function DeliveryDetailView({ deliveryId }: { deliveryId: string }) {
       }
     };
 
-    loadRoute();
+    void loadRoute();
     return () => controller.abort();
   }, [
     currentLocation,

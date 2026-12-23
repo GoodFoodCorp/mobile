@@ -48,7 +48,7 @@ export default function DeliveryListView() {
   }, []);
 
   useEffect(() => {
-    fetchDeliveries().finally(() => setLoading(false));
+    void fetchDeliveries().finally(() => setLoading(false));
   }, [fetchDeliveries]);
 
   // Rafraîchissement silencieux quand l'onglet reprend le focus
@@ -59,7 +59,7 @@ export default function DeliveryListView() {
         isFirstFocus.current = false;
         return;
       }
-      fetchDeliveries();
+      void fetchDeliveries();
     }, [fetchDeliveries]),
   );
 
