@@ -40,7 +40,7 @@ beforeEach(() => {
 describe("EarningsScreen", () => {
   it("affiche le solde, les totaux, les retraits et les courses", async () => {
     setup();
-    await screen.findByText("42,30 €");
+    expect(await screen.findByText("42,30 €")).toBeTruthy();
     expect(screen.getByText("Total gagné : 120,50 €")).toBeTruthy();
     expect(screen.getByText("14")).toBeTruthy();
     expect(screen.getByText("Payé")).toBeTruthy();
@@ -53,7 +53,7 @@ describe("EarningsScreen", () => {
 
   it("affiche un état vide pour un nouveau livreur", async () => {
     setup({ availableBalance: 0, totalEarned: 0, ibanMasked: "", withdrawals: [], trips: [], withdrawnTotal: 0, completedTrips: 0 });
-    await screen.findByText("Aucune course rémunérée pour le moment.");
+    expect(await screen.findByText("Aucune course rémunérée pour le moment.")).toBeTruthy();
     expect(screen.getByText("Non renseigné")).toBeTruthy();
     expect(screen.getByText("Ajouter mon IBAN")).toBeTruthy();
     expect(screen.getByText("Enregistrez votre IBAN pour pouvoir retirer vos gains.")).toBeTruthy();
@@ -61,12 +61,12 @@ describe("EarningsScreen", () => {
 
   it("explique pourquoi le retrait est bloqué (demande en cours, minimum)", async () => {
     setup({ pendingAmount: 5 });
-    await screen.findByText("Une demande de retrait est en cours de traitement.");
+    expect(await screen.findByText("Une demande de retrait est en cours de traitement.")).toBeTruthy();
   });
 
   it("explique le minimum de retrait", async () => {
     setup({ availableBalance: 3 });
-    await screen.findByText("Retrait possible à partir de 10,00 €.");
+    expect(await screen.findByText("Retrait possible à partir de 10,00 €.")).toBeTruthy();
   });
 
   it("alerte quand les gains sont indisponibles", async () => {
@@ -111,7 +111,7 @@ describe("EarningsScreen", () => {
     fireEvent.change(screen.getByPlaceholderText(/FR76 1234/), { target: { value: "FR7612" } });
     fireEvent.click(screen.getByText("Enregistrer"));
     await waitFor(() => expect(setIban).toHaveBeenCalledWith("FR7612"));
-    await screen.findByText("Modifier mon IBAN");
+    expect(await screen.findByText("Modifier mon IBAN")).toBeTruthy();
     expect(get).toHaveBeenCalledTimes(2);
   });
 
@@ -135,7 +135,7 @@ describe("EarningsScreen", () => {
 
   it("revient en arrière", async () => {
     setup();
-    await screen.findByText("42,30 €");
+    expect(await screen.findByText("42,30 €")).toBeTruthy();
     fireEvent.click(document.querySelector('[data-icon="arrow-back"]') as Element);
     expect(router.back).toHaveBeenCalled();
   });

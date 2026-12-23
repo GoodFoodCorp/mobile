@@ -121,12 +121,12 @@ describe("DeliveryScreen : choix de la vue", () => {
     vi.mocked(useLocalSearchParams).mockReturnValue({});
     vi.spyOn(deliveryService, "getMyDeliveries").mockResolvedValue([]);
     renderWithTheme(<DeliveryScreen />);
-    await screen.findByText("Aucune livraison en cours");
+    expect(await screen.findByText("Aucune livraison en cours")).toBeTruthy();
   });
 
   it("affiche le détail avec un identifiant", async () => {
     mount();
-    await screen.findByText("Statut de la course");
+    expect(await screen.findByText("Statut de la course")).toBeTruthy();
     expect(deliveryService.getDeliveryById).toHaveBeenCalledWith("del1");
   });
 });
@@ -134,7 +134,7 @@ describe("DeliveryScreen : choix de la vue", () => {
 describe("DeliveryDetailView : chargement", () => {
   it("affiche le restaurant, le gain et l'étape de retrait", async () => {
     mount();
-    await screen.findByText("1. Aller chercher la commande");
+    expect(await screen.findByText("1. Aller chercher la commande")).toBeTruthy();
     expect(screen.getAllByText("12 rue du Resto").length).toBeGreaterThan(0);
     expect(screen.getByText("+6.50 €")).toBeTruthy();
     expect(screen.getAllByText("Guidage vers le restaurant").length).toBeGreaterThan(0);
@@ -144,25 +144,25 @@ describe("DeliveryDetailView : chargement", () => {
 
   it("applique le gain par défaut quand le serveur n'en fournit pas", async () => {
     mount({ ...base, courierFeeCents: null });
-    await screen.findByText("+4.50 €");
+    expect(await screen.findByText("+4.50 €")).toBeTruthy();
   });
 
   it("affiche l'erreur de chargement puis permet de réessayer", async () => {
     vi.mocked(useLocalSearchParams).mockReturnValue({ deliveryId: "del1" });
     const get = vi.spyOn(deliveryService, "getDeliveryById").mockRejectedValueOnce(new Error("Serveur HS"));
     renderWithTheme(<DeliveryScreen />);
-    await screen.findByText("Erreur de chargement");
+    expect(await screen.findByText("Erreur de chargement")).toBeTruthy();
     expect(screen.getByText("Serveur HS")).toBeTruthy();
     get.mockResolvedValue(base as never);
     fireEvent.click(screen.getByText("Réessayer"));
-    await screen.findByText("Statut de la course");
+    expect(await screen.findByText("Statut de la course")).toBeTruthy();
   });
 
   it("propose le retour à la liste quand la livraison est introuvable", async () => {
     vi.mocked(useLocalSearchParams).mockReturnValue({ deliveryId: "del1" });
     vi.spyOn(deliveryService, "getDeliveryById").mockRejectedValue(new Error(""));
     renderWithTheme(<DeliveryScreen />);
-    await screen.findByText("Impossible de charger la livraison.");
+    expect(await screen.findByText("Impossible de charger la livraison.")).toBeTruthy();
     fireEvent.click(screen.getByText("Retour à mes livraisons"));
     expect(router.setParams).toHaveBeenCalledWith({ deliveryId: undefined });
   });
@@ -175,7 +175,7 @@ describe("DeliveryDetailView : chargement", () => {
 
   it("recharge silencieusement au retour sur l'onglet et au tirage", async () => {
     mount();
-    await screen.findByText("Statut de la course");
+    expect(await screen.findByText("Statut de la course")).toBeTruthy();
     const get = vi.mocked(deliveryService.getDeliveryById);
     get.mockClear();
     await act(async () => (ExpoRouter as unknown as { __triggerFocus: () => void }).__triggerFocus());
@@ -187,20 +187,20 @@ describe("DeliveryDetailView : position et guidage", () => {
   it("demande l'autorisation de localisation si elle est refusée", async () => {
     vi.mocked(Location.requestForegroundPermissionsAsync).mockResolvedValue({ status: "denied" } as never);
     mount();
-    await screen.findByText("Autorisez la localisation pour activer le guidage.");
+    expect(await screen.findByText("Autorisez la localisation pour activer le guidage.")).toBeTruthy();
   });
 
   it("signale une position indisponible quand le suivi échoue", async () => {
     vi.mocked(Location.requestForegroundPermissionsAsync).mockRejectedValue(new Error("GPS"));
     mount();
-    await screen.findByText("Position indisponible pour le moment.");
+    expect(await screen.findByText("Position indisponible pour le moment.")).toBeTruthy();
   });
 
   it("affiche distance, itinéraire, durée et prochaine instruction", async () => {
     mount();
-    await screen.findByText("Statut de la course");
+    expect(await screen.findByText("Statut de la course")).toBeTruthy();
     await emitPosition(48.8, 2.3, 90);
-    await screen.findByText(/5\.4 km • direction/);
+    expect(await screen.findByText(/5\.4 km • direction/)).toBeTruthy();
     expect(screen.getAllByText(/Temps estimé : 13 min/).length).toBeGreaterThan(0);
     expect(screen.getByText(/Tournez à gauche sur rue de Rivoli dans/)).toBeTruthy();
     expect(fetchMock).toHaveBeenCalledWith(expect.stringContaining("router.project-osrm.org"), expect.anything());
@@ -209,24 +209,24 @@ describe("DeliveryDetailView : position et guidage", () => {
   it("se rabat sur la distance à vol d'oiseau si l'itinéraire échoue", async () => {
     fetchMock.mockResolvedValue(new Response("{}", { status: 500 }));
     mount();
-    await screen.findByText("Statut de la course");
+    expect(await screen.findByText("Statut de la course")).toBeTruthy();
     await emitPosition(48.8, 2.3);
-    await screen.findByText(/direction \d+°/);
+    expect(await screen.findByText(/direction \d+°/)).toBeTruthy();
     expect(screen.queryByText(/Temps estimé/)).toBeNull();
   });
 
   it("ignore un itinéraire sans géométrie", async () => {
     fetchMock.mockResolvedValue(new Response(JSON.stringify({ routes: [] }), { status: 200 }));
     mount();
-    await screen.findByText("Statut de la course");
+    expect(await screen.findByText("Statut de la course")).toBeTruthy();
     await emitPosition(48.8, 2.3);
-    await screen.findByText(/direction \d+°/);
+    expect(await screen.findByText(/direction \d+°/)).toBeTruthy();
   });
 
   it("transmet la position au suivi temps réel quand un jeton existe", async () => {
     await AsyncStorage.setItem("@goodfood_auth_token", "tok");
     mount();
-    await screen.findByText("Statut de la course");
+    expect(await screen.findByText("Statut de la course")).toBeTruthy();
     await waitFor(() => expect(Location.watchPositionAsync).toHaveBeenCalled());
     await emitPosition(48.8, 2.3);
     await waitFor(() => expect(socket.emit).toHaveBeenCalledWith("position:update", { deliveryId: "del1", lat: 48.8, lng: 2.3 }));
@@ -235,7 +235,7 @@ describe("DeliveryDetailView : position et guidage", () => {
   it("libère le suivi au démontage", async () => {
     await AsyncStorage.setItem("@goodfood_auth_token", "tok");
     const { unmount } = mount();
-    await screen.findByText("Statut de la course");
+    expect(await screen.findByText("Statut de la course")).toBeTruthy();
     await waitFor(() => expect(Location.watchPositionAsync).toHaveBeenCalled());
     unmount();
     expect(removeWatch).toHaveBeenCalled();
@@ -246,7 +246,7 @@ describe("DeliveryDetailView : position et guidage", () => {
 describe("DeliveryDetailView : retrait au restaurant", () => {
   it("indique la distance restante tant que le livreur est trop loin", async () => {
     mount();
-    await screen.findByText("Statut de la course");
+    expect(await screen.findByText("Statut de la course")).toBeTruthy();
     await emitPosition(48.8, 2.3);
     const btn = await screen.findByText(/Approchez-vous du restaurant \(\d+\.\d km\)/);
     const pickup = vi.spyOn(deliveryService, "pickupDelivery");
@@ -257,19 +257,19 @@ describe("DeliveryDetailView : retrait au restaurant", () => {
   it("valide le retrait à moins de 100 m", async () => {
     mount();
     const pickup = vi.spyOn(deliveryService, "pickupDelivery").mockResolvedValue({ ...base, status: "PICKED_UP" } as never);
-    await screen.findByText("Statut de la course");
+    expect(await screen.findByText("Statut de la course")).toBeTruthy();
     await emitPosition(48.8501, 2.3501);
     fireEvent.click(await screen.findByText("J'ai récupéré la commande"));
     await waitFor(() => expect(pickup).toHaveBeenCalledWith("del1"));
     await waitFor(() => expect(lastAlert()[0]).toBe("Super !"));
-    await screen.findByText("2. Livrer chez le client");
+    expect(await screen.findByText("2. Livrer chez le client")).toBeTruthy();
     expect(screen.getAllByText("Guidage vers le client").length).toBeGreaterThan(0);
   });
 
   it("affiche l'erreur du serveur si le retrait échoue", async () => {
     mount();
     vi.spyOn(deliveryService, "pickupDelivery").mockRejectedValue(new Error(""));
-    await screen.findByText("Statut de la course");
+    expect(await screen.findByText("Statut de la course")).toBeTruthy();
     await emitPosition(48.8501, 2.3501);
     fireEvent.click(await screen.findByText("J'ai récupéré la commande"));
     await waitFor(() => expect(lastAlert()).toEqual(["Erreur", "Impossible de valider le retrait."]));
@@ -318,7 +318,7 @@ describe("DeliveryDetailView : remise au client", () => {
     vi.spyOn(deliveryService, "dropoffDelivery").mockRejectedValue(new Error(serverMessage));
     fireEvent.change(input, { target: { value: "9999" } });
     fireEvent.click(screen.getByText("Valider"));
-    await screen.findByText(expected);
+    expect(await screen.findByText(expected)).toBeTruthy();
     expect((screen.getByLabelText("Code de remise du client") as HTMLInputElement).value).toBe("");
   });
 
@@ -333,9 +333,9 @@ describe("DeliveryDetailView : remise au client", () => {
 describe("DeliveryDetailView : mode GPS plein écran", () => {
   async function openGps() {
     mount();
-    await screen.findByText("Statut de la course");
+    expect(await screen.findByText("Statut de la course")).toBeTruthy();
     fireEvent.click(screen.getByLabelText("Ouvrir le mode GPS"));
-    await screen.findByLabelText("Fermer le guidage plein écran");
+    expect(await screen.findByLabelText("Fermer le guidage plein écran")).toBeTruthy();
   }
 
   it("s'ouvre, change de fond de carte et se ferme", async () => {
@@ -359,14 +359,14 @@ describe("DeliveryDetailView : mode GPS plein écran", () => {
 
   it("s'ouvre aussi par le bouton et par la carte", async () => {
     mount();
-    await screen.findByText("Statut de la course");
+    expect(await screen.findByText("Statut de la course")).toBeTruthy();
     fireEvent.click(screen.getByLabelText("Ouvrir le GPS"));
-    await screen.findByLabelText("Quitter le mode GPS");
+    expect(await screen.findByLabelText("Quitter le mode GPS")).toBeTruthy();
     fireEvent.click(screen.getByLabelText("Fermer le guidage plein écran"));
     endModalAnimations();
     await waitFor(() => expect(screen.queryByLabelText("Quitter le mode GPS")).toBeNull());
     fireEvent.click(screen.getAllByText("map-press")[0]);
-    await screen.findByLabelText("Quitter le mode GPS");
+    expect(await screen.findByLabelText("Quitter le mode GPS")).toBeTruthy();
   });
 
   it("bascule l'orientation nord en haut", async () => {
@@ -430,7 +430,7 @@ describe("DeliveryDetailView : mode GPS plein écran", () => {
     fireEvent.click(screen.getAllByText("region-change")[1]);
     await waitFor(() => expect(mapApi.getCamera).toHaveBeenCalled());
     await emitPosition(48.8, 2.3);
-    await screen.findByText(/PROCHAINE MANŒUVRE/);
+    expect(await screen.findByText(/PROCHAINE MANŒUVRE/)).toBeTruthy();
     await waitFor(() =>
       expect(mapApi.animateCamera).toHaveBeenCalledWith(expect.objectContaining({ altitude: 800 }), { duration: 450 }),
     );

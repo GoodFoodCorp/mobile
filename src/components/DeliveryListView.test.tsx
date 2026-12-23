@@ -25,7 +25,7 @@ describe("DeliveryListView", () => {
       d({ _id: "id2", orderId: "order-zzz999", status: "IN_TRANSIT" }),
     ] as never);
     renderWithTheme(<DeliveryListView />);
-    await screen.findByText("Commande #ABC123");
+    expect(await screen.findByText("Commande #ABC123")).toBeTruthy();
     expect(screen.getByText("À récupérer")).toBeTruthy();
     expect(screen.getByText("En route vers le client")).toBeTruthy();
     expect(screen.getAllByText("Retrait : Resto A")).toHaveLength(2);
@@ -42,7 +42,7 @@ describe("DeliveryListView", () => {
   it("propose de retourner à l'accueil quand il n'y a aucune livraison", async () => {
     vi.spyOn(deliveryService, "getMyDeliveries").mockResolvedValue([] as never);
     renderWithTheme(<DeliveryListView />);
-    await screen.findByText("Aucune livraison en cours");
+    expect(await screen.findByText("Aucune livraison en cours")).toBeTruthy();
     fireEvent.click(screen.getByText("Voir les commandes"));
     expect(router.replace).toHaveBeenCalledWith("/");
   });
@@ -50,16 +50,16 @@ describe("DeliveryListView", () => {
   it("traite une réponse non tableau comme une liste vide", async () => {
     vi.spyOn(deliveryService, "getMyDeliveries").mockResolvedValue({} as never);
     renderWithTheme(<DeliveryListView />);
-    await screen.findByText("Aucune livraison en cours");
+    expect(await screen.findByText("Aucune livraison en cours")).toBeTruthy();
   });
 
   it("affiche l'erreur puis recharge avec « Réessayer »", async () => {
     const spy = vi.spyOn(deliveryService, "getMyDeliveries").mockRejectedValueOnce(new Error("Serveur HS"));
     renderWithTheme(<DeliveryListView />);
-    await screen.findByText("Serveur HS");
+    expect(await screen.findByText("Serveur HS")).toBeTruthy();
     spy.mockResolvedValue([d({})] as never);
     fireEvent.click(screen.getByText("Réessayer"));
-    await screen.findByText("Commande #ABC123");
+    expect(await screen.findByText("Commande #ABC123")).toBeTruthy();
     expect(spy).toHaveBeenCalledTimes(2);
   });
 
