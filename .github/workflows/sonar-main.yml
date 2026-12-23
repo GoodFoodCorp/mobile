@@ -1,0 +1,61 @@
+name: Sonar main mobile
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sonar-main-mobile
+  cancel-in-progress: false
+
+jobs:
+  # Analyse Sonar de la branche main (plan gratuit : seules main et les PR sont analysées).
+  # Le mobile n'a pas d'image Docker à construire : on n'utilise pas le modèle ci-template,
+  # on enchaîne directement lint, tests avec couverture et analyse SonarQube Cloud.
+  test:
+    name: test
+    runs-on: ubuntu-latest
+    env:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+    steps:
+      - name: Checkout du code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # historique complet pour l'attribution des nouvelles lignes par Sonar
+
+      - name: Node.js 20
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Installation
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Tests avec couverture
+        run: npx vitest run --coverage
+
+      - name: Analyse SonarQube Cloud
+        if: env.SONAR_TOKEN != ''
+        uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0
+        env:
+          SONAR_HOST_URL: https://sonarcloud.io
+        with:
+          args: >-
+            -Dsonar.organization=goodfoodcorp
+            -Dsonar.projectKey=GoodFoodCorp_mobile
+            -Dsonar.qualitygate.wait=true
+            -Dsonar.sources=src
+            -Dsonar.tests=src
+            -Dsonar.test.inclusions=**/*.test.ts,**/*.test.tsx,src/__tests__/**
+            -Dsonar.exclusions=**/*.test.ts,**/*.test.tsx,src/__tests__/**
+            -Dsonar.coverage.exclusions=src/types/**,src/styles/**,src/constants/**,src/app/(tabs)/_layout.tsx
+            -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info
