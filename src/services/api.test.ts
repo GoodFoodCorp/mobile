@@ -1,5 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
 import { apiClient, API_BASE_URL, setAuthListeners } from "./api";
 
 const json = (status: number, body: unknown = {}) =>
@@ -8,7 +8,7 @@ const json = (status: number, body: unknown = {}) =>
 const auth = (call: unknown[]) => ((call[1] as RequestInit).headers as Record<string, string>).Authorization;
 const url = (call: unknown[]) => String(call[0]);
 
-let fetchMock: ReturnType<typeof vi.spyOn>;
+let fetchMock: MockInstance<typeof fetch>;
 
 beforeEach(async () => {
   await AsyncStorage.clear();
