@@ -45,13 +45,13 @@ describe("DeliveryHomeView", () => {
   it("affiche l'état hors ligne tant que le profil dit hors ligne", async () => {
     const { available } = setup({ online: false });
     expect(screen.getByText("Jean Dupont")).toBeTruthy();
-    await screen.findByText("Vous êtes actuellement hors ligne");
+    expect(await screen.findByText("Vous êtes actuellement hors ligne")).toBeTruthy();
     expect(available).not.toHaveBeenCalled();
   });
 
   it("passe en ligne selon le serveur, charge les courses et enregistre le jeton push", async () => {
     const { available } = setup();
-    await screen.findByText("#abcdef12");
+    expect(await screen.findByText("#abcdef12")).toBeTruthy();
     expect(available).toHaveBeenCalledTimes(1);
     expect(screen.getByText("En ligne")).toBeTruthy();
     expect(screen.getByText("+5.50 €")).toBeTruthy();
@@ -63,27 +63,27 @@ describe("DeliveryHomeView", () => {
   it("trie par proximité quand la position est connue", async () => {
     vi.mocked(Location.getLastKnownPositionAsync).mockResolvedValue({ coords: { latitude: 48.1, longitude: 2.2 } } as never);
     const { available } = setup();
-    await screen.findByText("#abcdef12");
+    expect(await screen.findByText("#abcdef12")).toBeTruthy();
     expect(available).toHaveBeenCalledWith({ lat: 48.1, lng: 2.2 });
     expect(courierService.setLocation).toHaveBeenCalledWith(48.1, 2.2);
   });
 
   it("utilise la position courante si aucune position connue", async () => {
     const { available } = setup();
-    await screen.findByText("#abcdef12");
+    expect(await screen.findByText("#abcdef12")).toBeTruthy();
     expect(Location.getCurrentPositionAsync).toHaveBeenCalled();
     expect(available).toHaveBeenCalledWith({ lat: 48.85, lng: 2.35 });
   });
 
   it("affiche un message quand aucune course n'est prête", async () => {
     setup({ deliveries: [] });
-    await screen.findByText("Aucune commande prête");
+    expect(await screen.findByText("Aucune commande prête")).toBeTruthy();
   });
 
   it("liste simple quand la position est indisponible", async () => {
     vi.mocked(Location.getCurrentPositionAsync).mockRejectedValue(new Error("pas de GPS"));
     const { available } = setup();
-    await screen.findByText("#abcdef12");
+    expect(await screen.findByText("#abcdef12")).toBeTruthy();
     expect(available).toHaveBeenCalledWith(undefined);
     expect(courierService.setLocation).not.toHaveBeenCalled();
   });
@@ -91,7 +91,7 @@ describe("DeliveryHomeView", () => {
   it("journalise une erreur de chargement et reste utilisable", async () => {
     const { available } = setup({ online: false });
     available.mockRejectedValue(new Error("réseau"));
-    await screen.findByText("Vous êtes actuellement hors ligne");
+    expect(await screen.findByText("Vous êtes actuellement hors ligne")).toBeTruthy();
     onChangeRef.current?.();
     await waitFor(() => expect(console.error).toHaveBeenCalled());
   });
@@ -116,28 +116,28 @@ describe("DeliveryHomeView", () => {
 
   it("repasse hors ligne : arrête le suivi et vide la liste", async () => {
     setup();
-    await screen.findByText("#abcdef12");
+    expect(await screen.findByText("#abcdef12")).toBeTruthy();
     vi.spyOn(courierService, "setAvailability").mockResolvedValue({} as never);
     const stop = vi.spyOn(backgroundLocationService, "stopTracking").mockResolvedValue();
     fireEvent.click(screen.getByRole("switch"));
     await waitFor(() => expect(stop).toHaveBeenCalled());
-    await screen.findByText("Vous êtes actuellement hors ligne");
+    expect(await screen.findByText("Vous êtes actuellement hors ligne")).toBeTruthy();
   });
 
   it("passe en ligne : démarre le suivi", async () => {
     setup({ online: false });
-    await screen.findByText("Vous êtes actuellement hors ligne");
+    expect(await screen.findByText("Vous êtes actuellement hors ligne")).toBeTruthy();
     vi.spyOn(courierService, "setAvailability").mockResolvedValue({} as never);
     const start = vi.spyOn(backgroundLocationService, "startTracking").mockResolvedValue(true);
     fireEvent.click(screen.getByRole("switch"));
     await waitFor(() => expect(start).toHaveBeenCalled());
-    await screen.findByText("En ligne");
+    expect(await screen.findByText("En ligne")).toBeTruthy();
     expect(Alert.alert).not.toHaveBeenCalled();
   });
 
   it("demande l'autorisation de localisation si elle est refusée", async () => {
     setup({ online: false });
-    await screen.findByText("Vous êtes actuellement hors ligne");
+    expect(await screen.findByText("Vous êtes actuellement hors ligne")).toBeTruthy();
     vi.spyOn(courierService, "setAvailability").mockResolvedValue({} as never);
     vi.spyOn(backgroundLocationService, "startTracking").mockResolvedValue(false);
     fireEvent.click(screen.getByRole("switch"));
@@ -146,7 +146,7 @@ describe("DeliveryHomeView", () => {
 
   it("annule le changement de statut si le serveur refuse", async () => {
     setup({ online: false });
-    await screen.findByText("Vous êtes actuellement hors ligne");
+    expect(await screen.findByText("Vous êtes actuellement hors ligne")).toBeTruthy();
     vi.spyOn(courierService, "setAvailability").mockRejectedValue(new Error("refusé"));
     fireEvent.click(screen.getByRole("switch"));
     await waitFor(() => expect(Alert.alert).toHaveBeenCalledWith("Erreur", "refusé"));
@@ -155,7 +155,7 @@ describe("DeliveryHomeView", () => {
 
   it("recharge la liste à la demande du socket", async () => {
     const { available } = setup();
-    await screen.findByText("#abcdef12");
+    expect(await screen.findByText("#abcdef12")).toBeTruthy();
     available.mockClear();
     await act(async () => onChangeRef.current?.());
     expect(available).toHaveBeenCalled();
