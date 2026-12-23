@@ -79,7 +79,7 @@ export default function DeliveryHomeView({ user }: DeliveryHomeViewProps) {
   useEffect(() => {
     if (isOnline) {
       setLoading(true);
-      fetchOrders().finally(() => setLoading(false));
+      void fetchOrders().finally(() => setLoading(false));
     }
   }, [isOnline, fetchOrders]);
 
@@ -126,7 +126,7 @@ export default function DeliveryHomeView({ user }: DeliveryHomeViewProps) {
           'Veuillez activer la localisation "Toujours autoriser" dans vos réglages pour recevoir des commandes.',
         );
       }
-      fetchOrders();
+      void fetchOrders();
     } else {
       await backgroundLocationService.stopTracking();
       setDeliveries([]);
@@ -153,7 +153,7 @@ export default function DeliveryHomeView({ user }: DeliveryHomeViewProps) {
           },
         ],
       );
-      fetchOrders();
+      void fetchOrders();
     } catch (error: any) {
       Alert.alert(
         "Erreur",

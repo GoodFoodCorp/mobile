@@ -42,7 +42,7 @@ export default function NotificationsScreen() {
         setPrefs(JSON.parse(saved));
       }
     }
-    loadPreferences();
+    void loadPreferences();
     settingsService
       .get()
       .then((settings) =>

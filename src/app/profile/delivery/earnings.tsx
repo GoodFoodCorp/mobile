@@ -62,7 +62,7 @@ export default function EarningsScreen() {
   }, []);
 
   useEffect(() => {
-    load();
+    void load();
   }, [load]);
 
   const hasPending = history.pendingAmount > 0;
