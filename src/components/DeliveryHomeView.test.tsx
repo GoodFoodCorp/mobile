@@ -51,7 +51,7 @@ describe("DeliveryHomeView", () => {
 
   it("passe en ligne selon le serveur, charge les courses et enregistre le jeton push", async () => {
     const { available } = setup();
-    expect(await screen.findByText("#abcdef12")).toBeTruthy();
+    expect(await screen.findByText("#123456")).toBeTruthy();
     expect(available).toHaveBeenCalledTimes(1);
     expect(screen.getByText("En ligne")).toBeTruthy();
     expect(screen.getByText("+5.50 €")).toBeTruthy();
@@ -63,14 +63,14 @@ describe("DeliveryHomeView", () => {
   it("trie par proximité quand la position est connue", async () => {
     vi.mocked(Location.getLastKnownPositionAsync).mockResolvedValue({ coords: { latitude: 48.1, longitude: 2.2 } } as never);
     const { available } = setup();
-    expect(await screen.findByText("#abcdef12")).toBeTruthy();
+    expect(await screen.findByText("#123456")).toBeTruthy();
     expect(available).toHaveBeenCalledWith({ lat: 48.1, lng: 2.2 });
     expect(courierService.setLocation).toHaveBeenCalledWith(48.1, 2.2);
   });
 
   it("utilise la position courante si aucune position connue", async () => {
     const { available } = setup();
-    expect(await screen.findByText("#abcdef12")).toBeTruthy();
+    expect(await screen.findByText("#123456")).toBeTruthy();
     expect(Location.getCurrentPositionAsync).toHaveBeenCalled();
     expect(available).toHaveBeenCalledWith({ lat: 48.85, lng: 2.35 });
   });
@@ -83,7 +83,7 @@ describe("DeliveryHomeView", () => {
   it("liste simple quand la position est indisponible", async () => {
     vi.mocked(Location.getCurrentPositionAsync).mockRejectedValue(new Error("pas de GPS"));
     const { available } = setup();
-    expect(await screen.findByText("#abcdef12")).toBeTruthy();
+    expect(await screen.findByText("#123456")).toBeTruthy();
     expect(available).toHaveBeenCalledWith(undefined);
     expect(courierService.setLocation).not.toHaveBeenCalled();
   });
@@ -116,7 +116,7 @@ describe("DeliveryHomeView", () => {
 
   it("repasse hors ligne : arrête le suivi et vide la liste", async () => {
     setup();
-    expect(await screen.findByText("#abcdef12")).toBeTruthy();
+    expect(await screen.findByText("#123456")).toBeTruthy();
     vi.spyOn(courierService, "setAvailability").mockResolvedValue({} as never);
     const stop = vi.spyOn(backgroundLocationService, "stopTracking").mockResolvedValue();
     fireEvent.click(screen.getByRole("switch"));
@@ -155,7 +155,7 @@ describe("DeliveryHomeView", () => {
 
   it("recharge la liste à la demande du socket", async () => {
     const { available } = setup();
-    expect(await screen.findByText("#abcdef12")).toBeTruthy();
+    expect(await screen.findByText("#123456")).toBeTruthy();
     available.mockClear();
     await act(async () => onChangeRef.current?.());
     expect(available).toHaveBeenCalled();
