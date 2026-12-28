@@ -142,6 +142,11 @@ describe("DeliveryDetailView : chargement", () => {
     expect(screen.getByText("Localisation nécessaire pour récupérer")).toBeTruthy();
   });
 
+  it("compte le pourboire dans le gain estimé, comme l'accueil", async () => {
+    mount({ ...base, courierFeeCents: 330, tipCents: 200 });
+    expect(await screen.findByText("+5.30 €")).toBeTruthy();
+  });
+
   it("applique le gain par défaut quand le serveur n'en fournit pas", async () => {
     mount({ ...base, courierFeeCents: null });
     expect(await screen.findByText("+4.50 €")).toBeTruthy();
