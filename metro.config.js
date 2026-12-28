@@ -15,4 +15,7 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
   return (defaultResolve ?? context.resolveRequest)(context, moduleName, platform);
 };
 
+// Les fichiers de test placés dans src/app ne sont pas des écrans : Metro les ignore.
+config.resolver.blockList = [...[].concat(config.resolver.blockList ?? []), /\.test\.[jt]sx?$/];
+
 module.exports = config;
