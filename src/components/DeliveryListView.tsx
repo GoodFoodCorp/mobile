@@ -15,6 +15,7 @@ import { deliveryService } from "../services/deliveryService";
 import { DeliveryDetail, DeliveryStatus } from "../types/delivery";
 import { useTheme } from "../context/ThemeContext";
 import { subscreenStyles as styles } from "../styles/subscreens.styles";
+import { orderNumber } from "../utils/orderNumber";
 
 const STATUS_LABELS: Record<DeliveryStatus, string> = {
   UNASSIGNED: "Non assignée",
@@ -204,7 +205,7 @@ export default function DeliveryListView() {
             >
               <View style={styles.rowBetween}>
                 <Text style={[styles.itemTitle, { color: colors.textDark }]}>
-                  Commande #{delivery.orderId.slice(-6).toUpperCase()}
+                  Commande {orderNumber(delivery.orderId)}
                 </Text>
                 <Ionicons
                   name="chevron-forward"

@@ -606,10 +606,12 @@ function DeliveryDetailView({ deliveryId }: { deliveryId: string }) {
     );
   }
 
-  const courierFeeEur =
-    delivery.courierFeeCents != null
+  // Le livreur touche les frais et le pourboire, comme annoncé sur l'accueil.
+  const estimatedGainEur =
+    (delivery.courierFeeCents != null
       ? delivery.courierFeeCents / 100
-      : DEFAULT_COURIER_FEE_EUR;
+      : DEFAULT_COURIER_FEE_EUR) +
+    (delivery.tipCents ?? 0) / 100;
   const activeDestination = isPickedUp ? delivery.dropoff : delivery.pickup;
   const activeDestinationCoordinate = {
     latitude: activeDestination.lat,
@@ -955,7 +957,7 @@ function DeliveryDetailView({ deliveryId }: { deliveryId: string }) {
                 { color: colors.textDark, fontSize: 24 },
               ]}
             >
-              +{courierFeeEur.toFixed(2)} €
+              +{estimatedGainEur.toFixed(2)} €
             </Text>
           </View>
           <Ionicons name="wallet-outline" size={32} color={colors.primary} />

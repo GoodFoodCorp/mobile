@@ -24,6 +24,7 @@ import { User } from "../types/auth";
 import { AvailableDelivery } from "../types/delivery";
 import SectionHeader from "./SectionHeader";
 import { deliveryHomeStyles as styles } from "../styles/deliveryHome.styles";
+import { orderNumber } from "../utils/orderNumber";
 
 interface DeliveryHomeViewProps {
   user: User;
@@ -275,7 +276,7 @@ export default function DeliveryHomeView({ user }: DeliveryHomeViewProps) {
                   >
                     <View style={styles.orderCardHeader}>
                       <Text style={styles.orderNumber}>
-                        #{delivery.orderId.slice(0, 8)}
+                        {orderNumber(delivery.orderId)}
                       </Text>
                       <View style={styles.earningsTag}>
                         <Text style={styles.earningsText}>+{courierFee} €</Text>

@@ -27,6 +27,7 @@ export interface DeliveryDetail {
   deliveredAt: string | null;
   estimatedDeliveryTime: string;
   courierFeeCents?: number | null;
+  tipCents?: number;
   createdAt: string;
   updatedAt: string;
 }
