@@ -21,6 +21,10 @@ beforeEach(async () => {
   vi.spyOn(console, "warn").mockImplementation(() => undefined);
   vi.spyOn(console, "error").mockImplementation(() => undefined);
   vi.spyOn(Alert, "alert").mockImplementation(() => undefined);
+  // La déconnexion appelle le serveur : sans ces simulations, les tests
+  // interrogeraient l'API en ligne et dépendraient de sa vitesse.
+  vi.spyOn(courierService, "setAvailability").mockResolvedValue({} as never);
+  vi.spyOn(authService, "revokeSession").mockResolvedValue();
 });
 
 describe("useAuth", () => {
