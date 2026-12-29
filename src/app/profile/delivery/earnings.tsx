@@ -134,16 +134,16 @@ export default function EarningsScreen() {
           style={[styles.backButton, { backgroundColor: colors.inputBg }]}
           onPress={() => router.back()}
         >
-          <Ionicons name="arrow-back" size={22} color={colors.primary} />
+          <Ionicons name="arrow-back" size={22} color={colors.textPrimary} />
         </TouchableOpacity>
-        <Text style={[styles.topBarTitle, { color: colors.primary }]}>
+        <Text style={[styles.topBarTitle, { color: colors.textPrimary }]}>
           Historique des gains
         </Text>
         <View style={{ width: 40 }} />
       </View>
       {loading ? (
         <View style={{ flex: 1, justifyContent: "center" }}>
-          <ActivityIndicator size="large" color={colors.primary} />
+          <ActivityIndicator size="large" color={colors.textPrimary} />
         </View>
       ) : (
         <ScrollView
@@ -244,7 +244,7 @@ export default function EarningsScreen() {
               </View>
             ) : (
               <TouchableOpacity onPress={() => setEditingIban(true)}>
-                <Text style={{ color: colors.primary, fontWeight: "600" }}>
+                <Text style={{ color: colors.textPrimary, fontWeight: "600" }}>
                   {history.ibanMasked
                     ? "Modifier mon IBAN"
                     : "Ajouter mon IBAN"}
@@ -266,7 +266,7 @@ export default function EarningsScreen() {
               <Text style={[styles.tripMeta, { color: colors.textSecondary }]}>
                 Courses terminées
               </Text>
-              <Text style={[styles.tripAmount, { color: colors.primary }]}>
+              <Text style={[styles.tripAmount, { color: colors.textPrimary }]}>
                 {history.completedTrips}
               </Text>
             </View>
@@ -274,7 +274,7 @@ export default function EarningsScreen() {
               <Text style={[styles.tripMeta, { color: colors.textSecondary }]}>
                 Déjà versé
               </Text>
-              <Text style={[styles.tripAmount, { color: colors.primary }]}>
+              <Text style={[styles.tripAmount, { color: colors.textPrimary }]}>
                 {formatEuro(history.withdrawnTotal)}
               </Text>
             </View>
@@ -282,7 +282,7 @@ export default function EarningsScreen() {
               <Text style={[styles.tripMeta, { color: colors.textSecondary }]}>
                 En cours de versement
               </Text>
-              <Text style={[styles.tripAmount, { color: colors.primary }]}>
+              <Text style={[styles.tripAmount, { color: colors.textPrimary }]}>
                 {formatEuro(history.pendingAmount)}
               </Text>
             </View>
@@ -311,7 +311,9 @@ export default function EarningsScreen() {
                       {formatDate(withdrawal.paidAt ?? withdrawal.requestedAt)}
                     </Text>
                   </View>
-                  <Text style={[styles.tripAmount, { color: colors.primary }]}>
+                  <Text
+                    style={[styles.tripAmount, { color: colors.textPrimary }]}
+                  >
                     {formatEuro(withdrawal.amount)}
                   </Text>
                 </View>
@@ -348,7 +350,9 @@ export default function EarningsScreen() {
                     {formatDate(trip.deliveredAt)}
                   </Text>
                 </View>
-                <Text style={[styles.tripAmount, { color: colors.primary }]}>
+                <Text
+                  style={[styles.tripAmount, { color: colors.textPrimary }]}
+                >
                   +{formatEuro(trip.amount)}
                 </Text>
               </View>

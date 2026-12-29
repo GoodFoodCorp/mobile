@@ -47,9 +47,9 @@ export default function SecurityScreen() {
           onPress={() => router.back()}
           activeOpacity={0.7}
         >
-          <Ionicons name="arrow-back" size={22} color={colors.primary} />
+          <Ionicons name="arrow-back" size={22} color={colors.textPrimary} />
         </TouchableOpacity>
-        <Text style={[styles.topBarTitle, { color: colors.primary }]}>
+        <Text style={[styles.topBarTitle, { color: colors.textPrimary }]}>
           Sécurité & Mot de passe
         </Text>
         <View style={{ width: 40 }} />

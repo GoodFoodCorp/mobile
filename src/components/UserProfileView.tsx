@@ -39,7 +39,7 @@ export default function UserProfileView({
         <View style={styles.avatarBadge}>
           <Text style={styles.avatarText}>{initials}</Text>
         </View>
-        <Text style={[styles.userName, { color: colors.primary }]}>
+        <Text style={[styles.userName, { color: colors.textPrimary }]}>
           {user.fullName}
         </Text>
         <Text style={[styles.userEmail, { color: colors.textSecondary }]}>

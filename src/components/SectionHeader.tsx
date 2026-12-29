@@ -19,7 +19,7 @@ export default function SectionHeader({
 
   return (
     <View style={[styles.container, commonStyles.rowBetween]}>
-      <Text style={[styles.title, { color: colors.primary }]}>{title}</Text>
+      <Text style={[styles.title, { color: colors.textPrimary }]}>{title}</Text>
 
       {actionText && (
         <TouchableOpacity
@@ -27,10 +27,14 @@ export default function SectionHeader({
           onPress={onActionPress}
           activeOpacity={0.7}
         >
-          <Text style={[styles.actionText, { color: colors.primary }]}>
+          <Text style={[styles.actionText, { color: colors.textPrimary }]}>
             {actionText}
           </Text>
-          <Ionicons name="chevron-forward" size={14} color={colors.primary} />
+          <Ionicons
+            name="chevron-forward"
+            size={14}
+            color={colors.textPrimary}
+          />
         </TouchableOpacity>
       )}
     </View>

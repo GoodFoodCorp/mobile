@@ -414,22 +414,25 @@ function DeliveryDetailView({ deliveryId }: { deliveryId: string }) {
   }, [currentLocation, destinationCoordinate, cameraHeading]);
 
   // direction > 0 : zoom avant, < 0 : zoom arrière
-  const changeZoom = useCallback(async (direction: 1 | -1) => {
-    const camera = await readCamera();
-    if (!camera) return;
-    if (typeof camera.zoom === "number") {
-      const zoom = Math.min(20, Math.max(3, camera.zoom + direction));
-      userZoomRef.current = { zoom };
-      mapRef.current?.animateCamera({ zoom }, { duration: 250 });
-    } else if (typeof camera.altitude === "number") {
-      const altitude = Math.max(
-        200,
-        direction > 0 ? camera.altitude / 2 : camera.altitude * 2,
-      );
-      userZoomRef.current = { altitude };
-      mapRef.current?.animateCamera({ altitude }, { duration: 250 });
-    }
-  }, [readCamera]);
+  const changeZoom = useCallback(
+    async (direction: 1 | -1) => {
+      const camera = await readCamera();
+      if (!camera) return;
+      if (typeof camera.zoom === "number") {
+        const zoom = Math.min(20, Math.max(3, camera.zoom + direction));
+        userZoomRef.current = { zoom };
+        mapRef.current?.animateCamera({ zoom }, { duration: 250 });
+      } else if (typeof camera.altitude === "number") {
+        const altitude = Math.max(
+          200,
+          direction > 0 ? camera.altitude / 2 : camera.altitude * 2,
+        );
+        userZoomRef.current = { altitude };
+        mapRef.current?.animateCamera({ altitude }, { duration: 250 });
+      }
+    },
+    [readCamera],
+  );
 
   useEffect(() => {
     if (!isMapExpanded || !currentLocation) return;
@@ -530,7 +533,7 @@ function DeliveryDetailView({ deliveryId }: { deliveryId: string }) {
           { justifyContent: "center", alignItems: "center" },
         ]}
       >
-        <ActivityIndicator size="large" color={colors.primary} />
+        <ActivityIndicator size="large" color={colors.textPrimary} />
       </View>
     );
   }
@@ -631,7 +634,7 @@ function DeliveryDetailView({ deliveryId }: { deliveryId: string }) {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={onRefresh}
-            tintColor={colors.primary}
+            tintColor={colors.textPrimary}
           />
         }
       >
@@ -643,8 +646,8 @@ function DeliveryDetailView({ deliveryId }: { deliveryId: string }) {
             marginBottom: 12,
           }}
         >
-          <Ionicons name="chevron-back" size={22} color={colors.primary} />
-          <Text style={{ color: colors.primary, fontWeight: "600" }}>
+          <Ionicons name="chevron-back" size={22} color={colors.textPrimary} />
+          <Text style={{ color: colors.textPrimary, fontWeight: "600" }}>
             Mes livraisons
           </Text>
         </TouchableOpacity>
@@ -675,7 +678,7 @@ function DeliveryDetailView({ deliveryId }: { deliveryId: string }) {
               <Ionicons
                 name="checkmark-circle"
                 size={28}
-                color={colors.primary}
+                color={colors.textPrimary}
               />
               <Text
                 style={{ fontSize: 11, color: colors.textDark, marginTop: 4 }}
@@ -696,7 +699,7 @@ function DeliveryDetailView({ deliveryId }: { deliveryId: string }) {
               <Ionicons
                 name={isPickedUp ? "checkmark-circle" : "radio-button-on"}
                 size={28}
-                color={isPickedUp ? colors.primary : colors.textSecondary}
+                color={isPickedUp ? colors.textPrimary : colors.textSecondary}
               />
               <Text
                 style={{ fontSize: 11, color: colors.textDark, marginTop: 4 }}
@@ -753,7 +756,7 @@ function DeliveryDetailView({ deliveryId }: { deliveryId: string }) {
             <Ionicons
               name={isPickedUp ? "flag-outline" : "restaurant-outline"}
               size={26}
-              color={colors.primary}
+              color={colors.textPrimary}
             />
           </TouchableOpacity>
 
@@ -960,7 +963,11 @@ function DeliveryDetailView({ deliveryId }: { deliveryId: string }) {
               +{estimatedGainEur.toFixed(2)} €
             </Text>
           </View>
-          <Ionicons name="wallet-outline" size={32} color={colors.primary} />
+          <Ionicons
+            name="wallet-outline"
+            size={32}
+            color={colors.textPrimary}
+          />
         </View>
 
         {/* Bouton d'action principale selon l'étape */}
@@ -1062,7 +1069,9 @@ function DeliveryDetailView({ deliveryId }: { deliveryId: string }) {
                 disabled={actionLoading}
                 activeOpacity={0.8}
               >
-                <Text style={[styles.actionBtnText, { color: colors.textDark }]}>
+                <Text
+                  style={[styles.actionBtnText, { color: colors.textDark }]}
+                >
                   Annuler
                 </Text>
               </TouchableOpacity>
@@ -1364,13 +1373,13 @@ function DeliveryDetailView({ deliveryId }: { deliveryId: string }) {
               <Ionicons
                 name={mapType === "standard" ? "layers-outline" : "map-outline"}
                 size={25}
-                color={colors.primary}
+                color={colors.textPrimary}
               />
               <Text
                 style={{
                   fontSize: 8,
                   fontWeight: "800",
-                  color: colors.primary,
+                  color: colors.textPrimary,
                   marginTop: 1,
                 }}
               >
@@ -1407,7 +1416,7 @@ function DeliveryDetailView({ deliveryId }: { deliveryId: string }) {
               <Ionicons
                 name="compass"
                 size={30}
-                color={colors.primary}
+                color={colors.textPrimary}
                 style={{
                   transform: [
                     { rotate: `${isNorthUp ? 0 : -navigationHeading}deg` },
@@ -1474,7 +1483,7 @@ function DeliveryDetailView({ deliveryId }: { deliveryId: string }) {
                 accessibilityRole="button"
                 accessibilityLabel="Quitter le mode GPS"
               >
-                <Text style={[styles.itemTitle, { color: colors.primary }]}>
+                <Text style={[styles.itemTitle, { color: colors.textPrimary }]}>
                   Quitter le mode GPS
                 </Text>
               </TouchableOpacity>

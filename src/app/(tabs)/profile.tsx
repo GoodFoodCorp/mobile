@@ -19,7 +19,7 @@ export default function ProfileScreen() {
           backgroundColor: colors.background,
         }}
       >
-        <ActivityIndicator size="large" color={colors.primary} />
+        <ActivityIndicator size="large" color={colors.textPrimary} />
       </View>
     );
   }

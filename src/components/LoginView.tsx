@@ -61,7 +61,7 @@ export default function LoginView() {
                 GOOD{"\n"}FOOD
               </Text>
             </View>
-            <Text style={[styles.title, { color: colors.primary }]}>
+            <Text style={[styles.title, { color: colors.textPrimary }]}>
               Espace livreur
             </Text>
             <Text style={[styles.subtitle, { color: colors.textSecondary }]}>

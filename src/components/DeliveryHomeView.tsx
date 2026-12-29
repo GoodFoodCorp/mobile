@@ -64,9 +64,7 @@ export default function DeliveryHomeView({ user }: DeliveryHomeViewProps) {
           lng: position.coords.longitude,
         };
         // Le serveur garde la dernière position (courses proches, notifications).
-        courierService
-          .setLocation(near.lat, near.lng)
-          .catch(() => undefined);
+        courierService.setLocation(near.lat, near.lng).catch(() => undefined);
       } catch {
         near = undefined;
       }
@@ -208,7 +206,7 @@ export default function DeliveryHomeView({ user }: DeliveryHomeViewProps) {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={onRefresh}
-            tintColor={colors.primary}
+            tintColor={colors.textPrimary}
           />
         }
       >
@@ -219,7 +217,7 @@ export default function DeliveryHomeView({ user }: DeliveryHomeViewProps) {
             {loading ? (
               <ActivityIndicator
                 size="large"
-                color={colors.primary}
+                color={colors.textPrimary}
                 style={{ marginTop: 30 }}
               />
             ) : sortedDeliveries.length === 0 ? (

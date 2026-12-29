@@ -7,7 +7,7 @@ afterEach(() => cleanup());
 // --- Modules natifs remplacés par des doublures légères -------------------
 
 vi.mock("@expo/vector-icons", () => ({
-  Ionicons: ({ name }: { name: string }) => <span data-icon={name} />,
+  Ionicons: ({ name, color }: { name: string; color?: string }) => <span data-icon={name} data-color={color} />,
 }));
 
 vi.mock("react-native-safe-area-context", () => ({
