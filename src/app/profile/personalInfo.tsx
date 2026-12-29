@@ -45,10 +45,14 @@ export default function PersonalInfoScreen() {
       return;
     }
 
-    await updateProfile({ fullName, email, phone });
-    Alert.alert("Succès", "Vos informations ont été mises à jour.", [
-      { text: "OK", onPress: () => router.back() },
-    ]);
+    try {
+      await updateProfile({ fullName, email, phone });
+      Alert.alert("Succès", "Vos informations ont été mises à jour.", [
+        { text: "OK", onPress: () => router.back() },
+      ]);
+    } catch (error: any) {
+      Alert.alert("Enregistrement impossible", error.message);
+    }
   };
 
   const handleDeleteAccount = () => {
@@ -99,7 +103,7 @@ export default function PersonalInfoScreen() {
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
         >
-          {/* Avatar Modifiable */}
+          {/* Avatar : les initiales */}
           <View style={styles.avatarContainer}>
             <View
               style={[styles.avatarBadge, { backgroundColor: colors.primary }]}
@@ -107,12 +111,6 @@ export default function PersonalInfoScreen() {
               <Text style={[styles.avatarText, { color: colors.accent }]}>
                 {initials}
               </Text>
-              <TouchableOpacity
-                style={styles.editAvatarBtn}
-                activeOpacity={0.8}
-              >
-                <Ionicons name="camera" size={14} color={colors.primaryDark} />
-              </TouchableOpacity>
             </View>
           </View>
 

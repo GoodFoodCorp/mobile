@@ -131,6 +131,19 @@ describe("PersonalInfoScreen", () => {
     expect(router.back).toHaveBeenCalled();
   });
 
+  it("dit pourquoi l'enregistrement a échoué, sans quitter l'écran", async () => {
+    auth.updateProfile.mockRejectedValue(new Error("Numéro de téléphone invalide"));
+    renderWithTheme(<PersonalInfoScreen />);
+    fireEvent.click(screen.getByText("Enregistrer les modifications"));
+    await waitFor(() => expect(lastAlert()).toEqual(["Enregistrement impossible", "Numéro de téléphone invalide"]));
+    expect(router.back).not.toHaveBeenCalled();
+  });
+
+  it("ne propose pas de bouton photo, faute de pouvoir en envoyer une", () => {
+    renderWithTheme(<PersonalInfoScreen />);
+    expect(document.querySelector('[data-icon="camera"]')).toBeNull();
+  });
+
   it("demande confirmation avant de supprimer le compte", async () => {
     auth.deleteAccount.mockResolvedValue(undefined);
     renderWithTheme(<PersonalInfoScreen />);
