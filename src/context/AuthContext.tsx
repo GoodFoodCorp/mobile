@@ -11,6 +11,8 @@ import { Alert } from "react-native";
 import { User, LoginFormData, AuthApiResponse } from "../types/auth";
 import { authService } from "../services/authService";
 import { setAuthListeners } from "../services/api";
+import { backgroundLocationService } from "../services/backgroundLocationService";
+import { courierService } from "../services/courierService";
 import { profileService } from "../services/profileService";
 import { hasCourierRole, mapJwtToUser } from "../utils/jwt";
 
@@ -20,6 +22,19 @@ const REFRESH_TOKEN_KEY = "@goodfood_refresh_token";
 
 const NOT_COURIER_MESSAGE =
   "Cette application est réservée aux livreurs. Connectez-vous avec un compte livreur.";
+
+// Un échec ne doit jamais empêcher la déconnexion.
+const ignoreFailure = () => undefined;
+
+// Ce que la session a mis en route : le suivi GPS, la disponibilité (qui
+// conditionne les notifications de courses) et le jeton de rafraîchissement.
+async function endCourierSession() {
+  await backgroundLocationService.stopTracking().catch(ignoreFailure);
+  await courierService.setAvailability(false).catch(ignoreFailure);
+  // Lu après l'appel précédent, qui a pu le renouveler.
+  const refreshToken = await AsyncStorage.getItem(REFRESH_TOKEN_KEY);
+  await authService.revokeSession(refreshToken ?? undefined);
+}
 
 interface AuthContextType {
   user: User | null;
@@ -47,6 +62,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setAuthListeners({
       onTokenRefreshed: (accessToken) => setToken(accessToken),
       onSessionExpired: () => {
+        // Plus de session : le serveur ne peut plus être prévenu, mais le GPS
+        // ne doit pas continuer à tourner.
+        void backgroundLocationService.stopTracking().catch(ignoreFailure);
         setUser(null);
         setToken(null);
         AsyncStorage.multiRemove([
@@ -165,6 +183,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = async () => {
     setIsLoading(true);
     try {
+      await endCourierSession();
       setUser(null);
       setToken(null);
       await AsyncStorage.multiRemove([

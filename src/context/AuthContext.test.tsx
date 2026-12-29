@@ -3,6 +3,8 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { Alert } from "react-native";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { authService } from "../services/authService";
+import { backgroundLocationService } from "../services/backgroundLocationService";
+import { courierService } from "../services/courierService";
 import { profileService } from "../services/profileService";
 import { apiClient, setAuthListeners } from "../services/api";
 import { AuthProvider, useAuth } from "./AuthContext";
@@ -19,6 +21,10 @@ beforeEach(async () => {
   vi.spyOn(console, "warn").mockImplementation(() => undefined);
   vi.spyOn(console, "error").mockImplementation(() => undefined);
   vi.spyOn(Alert, "alert").mockImplementation(() => undefined);
+  // La déconnexion appelle le serveur : sans ces simulations, les tests
+  // interrogeraient l'API en ligne et dépendraient de sa vitesse.
+  vi.spyOn(courierService, "setAvailability").mockResolvedValue({} as never);
+  vi.spyOn(authService, "revokeSession").mockResolvedValue();
 });
 
 describe("useAuth", () => {
@@ -126,6 +132,48 @@ describe("login / logout", () => {
     expect(Alert.alert).toHaveBeenLastCalledWith("Échec de la connexion", "Identifiants incorrects.");
   });
 
+  async function connected() {
+    vi.spyOn(authService, "login").mockResolvedValue({ access_token: jwt(["livreur"]), refresh_token: "rt", message: "ok" });
+    vi.spyOn(profileService, "getProfile").mockResolvedValue(profile);
+    const hook = renderHook(() => useAuth(), { wrapper });
+    await waitFor(() => expect(hook.result.current.isLoading).toBe(false));
+    await act(async () => hook.result.current.login({ email: "a", password: "b" }));
+    return hook;
+  }
+
+  it("à la déconnexion, arrête le GPS, passe hors ligne et révoque la session", async () => {
+    const { result } = await connected();
+    const stop = vi.spyOn(backgroundLocationService, "stopTracking").mockResolvedValue();
+    let tokenWhenGoingOffline: string | null = null;
+    const offline = vi.spyOn(courierService, "setAvailability").mockImplementation(async () => {
+      tokenWhenGoingOffline = await AsyncStorage.getItem("@goodfood_auth_token");
+      return {} as never;
+    });
+    const revoke = vi.spyOn(authService, "revokeSession").mockResolvedValue();
+
+    await act(async () => result.current.logout());
+
+    expect(stop).toHaveBeenCalled();
+    expect(offline).toHaveBeenCalledWith(false);
+    // L'appel authentifié doit partir avant que le jeton soit effacé.
+    expect(tokenWhenGoingOffline).not.toBeNull();
+    expect(revoke).toHaveBeenCalledWith("rt");
+    expect(await AsyncStorage.getItem("@goodfood_refresh_token")).toBeNull();
+  });
+
+  it("déconnecte même si le GPS ou le serveur ne répondent pas", async () => {
+    const { result } = await connected();
+    vi.spyOn(backgroundLocationService, "stopTracking").mockRejectedValue(new Error("GPS"));
+    vi.spyOn(courierService, "setAvailability").mockRejectedValue(new Error("hors ligne"));
+    const revoke = vi.spyOn(authService, "revokeSession").mockResolvedValue();
+
+    await act(async () => result.current.logout());
+
+    expect(revoke).toHaveBeenCalledWith("rt");
+    expect(result.current.user).toBeNull();
+    expect(await AsyncStorage.getItem("@goodfood_auth_token")).toBeNull();
+  });
+
   it("déconnecte et vide le stockage", async () => {
     vi.spyOn(authService, "login").mockResolvedValue({ access_token: jwt(["livreur"]), refresh_token: "rt", message: "ok" });
     vi.spyOn(profileService, "getProfile").mockResolvedValue(profile);
@@ -192,7 +240,8 @@ describe("écouteurs d'API", () => {
     });
     expect(result.current.token).toBe("nouveau");
 
-    // Session expirée.
+    // Session expirée : le suivi GPS ne doit pas survivre à la session.
+    const stop = vi.spyOn(backgroundLocationService, "stopTracking").mockResolvedValue();
     vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("{}", { status: 401 }));
     await AsyncStorage.removeItem("@goodfood_refresh_token");
     await act(async () => {
@@ -201,5 +250,6 @@ describe("écouteurs d'API", () => {
     await waitFor(() => expect(result.current.user).toBeNull());
     expect(result.current.token).toBeNull();
     setAuthListeners({});
+    expect(stop).toHaveBeenCalled();
   });
 });
