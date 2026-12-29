@@ -29,6 +29,31 @@ const darkGreenIcons = () =>
     .filter((el) => DARK_GREENS.includes(el.dataset.color ?? ""))
     .map((el) => el.dataset.icon);
 
+/** Contraste WCAG entre deux couleurs « rgb(r, g, b) ». */
+const contrast = (a: string, b: string) => {
+  const luminance = (rgb: string) => {
+    const [r, g, bl] = (rgb.match(/\d+/g) ?? []).map((v) => {
+      const c = Number(v) / 255;
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+  };
+  const [high, low] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (high + 0.05) / (low + 0.05);
+};
+const DARK_FIELD = "rgb(42, 42, 42)";
+
+/** Chaque champ de saisie : fond sombre et texte saisi lisible. */
+const expectReadableFields = (count: number) => {
+  const fields = [...document.querySelectorAll<HTMLInputElement>("input")];
+  expect(fields).toHaveLength(count);
+  for (const field of fields) {
+    const background = getComputedStyle(field.parentElement!).backgroundColor;
+    expect(background).toBe(DARK_FIELD);
+    expect(contrast(getComputedStyle(field).color, background)).toBeGreaterThan(4.5);
+  }
+};
+
 /** Attend que le thème sombre mémorisé soit appliqué au titre donné. */
 const darkThemeApplied = (title: string) =>
   waitFor(() => expect(getComputedStyle(screen.getByText(title)).color).toBe(LIGHT_GREEN));
@@ -82,5 +107,35 @@ describe("mode sombre : lisibilité", () => {
     renderWithTheme(<LoginView />);
     await waitFor(() => expect(darkGreenTexts()).toEqual(["Se connecter"]));
     expect(darkGreenIcons()).toEqual([]);
+  });
+
+  it("connexion : l'e-mail et le mot de passe saisis restent lisibles", async () => {
+    renderWithTheme(<LoginView />);
+    await waitFor(() => expectReadableFields(2));
+  });
+
+  it("informations personnelles et sécurité : champs lisibles", async () => {
+    renderWithTheme(
+      <>
+        <PersonalInfoScreen />
+        <SecurityScreen />
+      </>,
+    );
+    await darkThemeApplied("Mes infos personnelles");
+    expectReadableFields(6);
+  });
+
+  it("véhicule : les choix non sélectionnés suivent le thème", async () => {
+    vi.spyOn(courierService, "getProfile").mockResolvedValue({ isAvailable: true, vehicleType: "bike", city: "Lyon" } as never);
+    renderWithTheme(<VehicleStatusScreen />);
+    await screen.findByText("En ligne");
+    await waitFor(() => {
+      for (const label of ["E-Bike", "Scooter", "Voiture"]) {
+        const text = screen.getByText(label);
+        const background = getComputedStyle(text.parentElement!).backgroundColor;
+        expect(background).toBe(DARK_FIELD);
+        expect(contrast(getComputedStyle(text).color, background)).toBeGreaterThan(4.5);
+      }
+    });
   });
 });

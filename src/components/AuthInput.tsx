@@ -28,7 +28,7 @@ export default function AuthInput({
   return (
     <View style={styles.inputGroup}>
       <Text style={[styles.label, { color: colors.textPrimary }]}>{label}</Text>
-      <View style={styles.inputWrapper}>
+      <View style={[styles.inputWrapper, { backgroundColor: colors.inputBg }]}>
         <Ionicons name={iconName} size={20} color={colors.textSecondary} />
         <TextInput
           style={[

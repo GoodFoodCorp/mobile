@@ -113,7 +113,11 @@ export default function VehicleStatusScreen() {
             return (
               <TouchableOpacity
                 key={v.id}
-                style={[styles.vehicleBtn, isActive && styles.vehicleBtnActive]}
+                style={[
+                  styles.vehicleBtn,
+                  { backgroundColor: colors.inputBg },
+                  isActive && styles.vehicleBtnActive,
+                ]}
                 onPress={() => setSelectedVehicle(v.id)}
                 activeOpacity={0.7}
               >
@@ -125,6 +129,7 @@ export default function VehicleStatusScreen() {
                 <Text
                   style={[
                     styles.vehicleBtnText,
+                    { color: colors.textSecondary },
                     isActive && styles.vehicleBtnTextActive,
                   ]}
                 >
