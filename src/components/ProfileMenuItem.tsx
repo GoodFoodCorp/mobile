@@ -23,7 +23,7 @@ export default function ProfileMenuItem({
       activeOpacity={0.7}
     >
       <View style={styles.menuItemLeft}>
-        <Ionicons name={iconName} size={20} color={colors.primary} />
+        <Ionicons name={iconName} size={20} color={colors.textPrimary} />
         <Text style={[styles.menuItemText, { color: colors.textDark }]}>
           {title}
         </Text>

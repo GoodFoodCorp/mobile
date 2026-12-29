@@ -80,7 +80,7 @@ export default function DeliveryListView() {
           { justifyContent: "center", alignItems: "center" },
         ]}
       >
-        <ActivityIndicator size="large" color={colors.primary} />
+        <ActivityIndicator size="large" color={colors.textPrimary} />
       </View>
     );
   }
@@ -96,7 +96,7 @@ export default function DeliveryListView() {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={onRefresh}
-            tintColor={colors.primary}
+            tintColor={colors.textPrimary}
           />
         }
       >
@@ -175,8 +175,8 @@ export default function DeliveryListView() {
                 marginTop: 6,
               }}
             >
-              Consultez les commandes disponibles sur l&apos;onglet Accueil pour en
-              accepter une.
+              Consultez les commandes disponibles sur l&apos;onglet Accueil pour
+              en accepter une.
             </Text>
             <TouchableOpacity
               style={[
@@ -213,7 +213,9 @@ export default function DeliveryListView() {
                   color={colors.textSecondary}
                 />
               </View>
-              <Text style={[styles.itemSubtitle, { color: colors.primary }]}>
+              <Text
+                style={[styles.itemSubtitle, { color: colors.textPrimary }]}
+              >
                 {STATUS_LABELS[delivery.status] ?? delivery.status}
               </Text>
               <Text

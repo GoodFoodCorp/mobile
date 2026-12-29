@@ -68,9 +68,9 @@ export default function VehicleStatusScreen() {
           onPress={() => router.back()}
           activeOpacity={0.7}
         >
-          <Ionicons name="arrow-back" size={22} color={colors.primary} />
+          <Ionicons name="arrow-back" size={22} color={colors.textPrimary} />
         </TouchableOpacity>
-        <Text style={[styles.topBarTitle, { color: colors.primary }]}>
+        <Text style={[styles.topBarTitle, { color: colors.textPrimary }]}>
           Mon véhicule et statut
         </Text>
         <View style={{ width: 40 }} />
@@ -88,7 +88,7 @@ export default function VehicleStatusScreen() {
           ]}
         >
           <View>
-            <Text style={styles.statusTitle}>
+            <Text style={[styles.statusTitle, { color: colors.textPrimary }]}>
               {isAvailable ? "En ligne" : "Hors ligne"}
             </Text>
             <Text style={styles.statusSubtitle}>
